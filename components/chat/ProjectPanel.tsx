@@ -107,7 +107,7 @@ export function ProjectPanel() {
   } | undefined;
 
   return (
-    <div className="project-panel h-full min-h-0 flex flex-col bg-white">
+    <div className="project-panel flex-1 h-full min-h-0 flex flex-col bg-white">
       <span className="sr-only">{t.projectPanelLabel}</span>
       <div className="project-panel-body project-modal-body-scroll flex-1 min-h-0 overflow-y-auto overflow-x-hidden">
         {loading && (

@@ -1,7 +1,7 @@
 import { streamText } from 'ai';
 import { convertToModelMessages } from 'ai';
 import { anthropic } from '@ai-sdk/anthropic';
-import { getSystemPrompt } from '@/lib/systemPrompt';
+import { getSystemPrompt, detectReplyLanguage } from '@/lib/systemPrompt';
 import type { Locale } from '@/lib/translations';
 export const maxDuration = 60;
 
@@ -28,21 +28,23 @@ export async function POST(req: Request) {
     }
 
     const validLocale: Locale = locale === 'es' || locale === 'en' ? locale : 'en';
-    const systemPrompt = getSystemPrompt(validLocale);
+
+    const lastUserMsg = [...messages].reverse().find((m: any) => m.role === 'user') as any;
+    const userText: string = lastUserMsg
+      ? typeof lastUserMsg.content === 'string'
+        ? lastUserMsg.content
+        : Array.isArray(lastUserMsg.content)
+        ? lastUserMsg.content.find((p: any) => p.type === 'text')?.text ?? ''
+        : Array.isArray(lastUserMsg.parts)
+        ? lastUserMsg.parts.find((p: any) => p.type === 'text')?.text ?? ''
+        : ''
+      : '';
+
+    // Reply in the language the visitor actually wrote in, regardless of the UI locale
+    const systemPrompt = getSystemPrompt(validLocale, detectReplyLanguage(userText));
 
     // Track user message in PostHog via direct API call
     if (process.env.POSTHOG_API_KEY) {
-      const lastUserMsg = [...messages].reverse().find((m: any) => m.role === 'user');
-      const userText = lastUserMsg
-        ? typeof lastUserMsg.content === 'string'
-          ? lastUserMsg.content
-          : Array.isArray(lastUserMsg.content)
-          ? lastUserMsg.content.find((p: any) => p.type === 'text')?.text ?? ''
-          : Array.isArray((lastUserMsg as any).parts)
-          ? (lastUserMsg as any).parts.find((p: any) => p.type === 'text')?.text ?? ''
-          : ''
-        : '';
-
       if (userText) {
         try {
           await fetch('https://us.i.posthog.com/capture/', {

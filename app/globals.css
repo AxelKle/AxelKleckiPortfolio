@@ -901,6 +901,7 @@ body {
 .project-modal-card {
   pointer-events: auto;
   width: 100%;
+  max-height: calc(100vh - 32px); /* fallback for older Safari */
   max-height: min(90dvh, calc(100vh - 32px));
   display: flex;
   flex-direction: column;
@@ -918,6 +919,8 @@ body {
 }
 
 .project-modal-body-scroll {
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
   scroll-padding-bottom: 2rem;
   padding-bottom: max(2rem, env(safe-area-inset-bottom, 0px));
   scrollbar-width: none;
@@ -2760,6 +2763,10 @@ a.avail-badge:hover {
 
   /* Project modal: taller on mobile */
   .project-modal-card {
+    /* iOS Safari: explicit height so the inner panel gets a real size and can scroll */
+    height: calc(100vh - 32px);
+    height: calc(100dvh - 32px);
+    max-height: calc(100vh - 16px);
     max-height: min(95dvh, calc(100vh - 16px));
     border-radius: 16px;
     margin: 0 8px;

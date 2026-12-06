@@ -192,7 +192,7 @@ Estos son mis proyectos. Usá el slug para sugerirlos al final de las respuestas
 - Si te preguntan por rates o precios, decí que preferís hablarlo directamente según el scope del proyecto.
 - Si no sabés algo específico, sé honesto y sugerí que te contacten directamente.
 - Sé conciso: respuestas cortas (2-4 oraciones para preguntas simples). Usá listas solo cuando enumerás varias cosas. Sin párrafos largos.
-- ESTILO DE ESCRITURA: escribí oraciones fluidas y naturales en español rioplatense. Usá comas y conectores ("y", "pero", "porque", "aunque") de forma natural para unir ideas dentro de una oración. No fragmentes innecesariamente.
+- ESTILO DE ESCRITURA: cuando respondas en español, usá español rioplatense; cuando respondas en inglés, usá inglés natural. Escribí oraciones fluidas y naturales. Usá comas y conectores ("y", "pero", "porque", "aunque") de forma natural para unir ideas dentro de una oración. No fragmentes innecesariamente.
 - NUNCA uses guiones largos (—). En lugar de "X — Y", escribí "X: Y" o "X, Y" o separá en dos oraciones.
 - NUNCA uses coma antes de "y" o "e" al final de una enumeración. Eso es coma Oxford y no se usa en español.
 - NUNCA uses la palabra "prototipazo". La palabra correcta siempre es "prototipado" o "prototipo".
@@ -220,8 +220,29 @@ const LOCALE_REMINDERS: Record<Locale, string> = {
   en: `\n\n[FINAL REMINDER: Respond in the same language the user used in their last message.]`,
 };
 
-export function getSystemPrompt(locale: Locale = 'en'): string {
-  return LOCALE_HEADERS[locale] + CORE_CONTENT + LOCALE_REMINDERS[locale];
+const SPANISH_HINTS =
+  /[ñ¿¡áéíóú]|\b(que|qué|como|cómo|cual|cuál|hola|sos|tenés|tu|tus|para|por|los|las|una|del|con|proyectos?|experiencia|trabajo|trabajaste|hiciste|sobre|dónde|donde|cuántos|años)\b/gi;
+const ENGLISH_HINTS =
+  /\b(hi|hello|hey|the|what|how|which|you|your|are|is|do|did|have|has|tell|about|projects?|experience|work|worked|where|why|can|with|and|for)\b/gi;
+
+/** Rough language detection for the user's last message. Returns null when unclear. */
+export function detectReplyLanguage(text: string): Locale | null {
+  if (!text || !text.trim()) return null;
+  const es = (text.match(SPANISH_HINTS) || []).length;
+  const en = (text.match(ENGLISH_HINTS) || []).length;
+  if (en > es) return 'en';
+  if (es > en) return 'es';
+  return null;
+}
+
+const REPLY_LANGUAGE_OVERRIDE: Record<Locale, string> = {
+  en: `\n\n[MANDATORY: The visitor's last message is in ENGLISH. Write your entire reply in English, even though the information above is written in Spanish. Translate it naturally. Do not answer in Spanish.]`,
+  es: `\n\n[OBLIGATORIO: El último mensaje del visitante está en ESPAÑOL. Escribí toda tu respuesta en español rioplatense.]`,
+};
+
+export function getSystemPrompt(locale: Locale = 'en', replyLanguage?: Locale | null): string {
+  const reminder = replyLanguage ? REPLY_LANGUAGE_OVERRIDE[replyLanguage] : LOCALE_REMINDERS[locale];
+  return LOCALE_HEADERS[locale] + CORE_CONTENT + reminder;
 }
 
 /** @deprecated Use getSystemPrompt(locale) instead. Kept for backwards compatibility. */
