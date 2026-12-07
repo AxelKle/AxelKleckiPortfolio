@@ -52,7 +52,7 @@ export function Sidebar() {
         <div className="sidebar-profile-section">
           <button onClick={goToLanding} style={{ background: 'none', border: 'none', padding: 0, cursor: 'pointer' }}>
             <div className="sidebar-avatar-wrap">
-              <img src="/axel-avatar.png" alt="Axel Klecki" style={{ objectFit: 'cover' }} />
+              <img src="/axel-avatar.png?v=2" alt="Axel Klecki" style={{ objectFit: 'cover' }} />
             </div>
           </button>
           <div className="sidebar-profile-info">

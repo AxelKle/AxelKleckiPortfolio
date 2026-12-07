@@ -55,7 +55,7 @@ export function Message({ role, content, index = 0 }: MessageProps) {
       <div className="avatar-gradient avatar-gradient-msg msg-avatar-desktop">{icon}</div>
       {/* Mobile: profile photo */}
       <img
-        src="/axel-avatar.png"
+        src="/axel-avatar.png?v=2"
         alt="Axel Klecki"
         className="msg-avatar-mobile"
       />
